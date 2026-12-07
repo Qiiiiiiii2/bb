@@ -4,10 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>部分考生初试成绩查询</title>
-<!--
-  
-  纯静态单文件：无网络请求、无官方 Logo/国徽/真实域名，可直接部署到 GitHub Pages。
--->
 <style>
 :root{--blue:#1a5fb4;--blue-d:#0f4a94;--blue-l:#3b82d6;--bg:#f2f6fb;--line:#d5dfec;--text:#2b3440;--muted:#7a8696;--red:#e02b2b}
 *{box-sizing:border-box}
@@ -44,16 +40,6 @@ input:focus,select:focus{outline:none;border-color:var(--blue-l);box-shadow:0 0 
 .li span{flex:1;word-break:break-all}
 .res-foot{padding:20px 22px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .res-foot .sim{width:100%;text-align:center}
-.res-body{padding:22px 24px}
-.info{display:flex;flex-wrap:wrap;gap:8px 32px;margin-bottom:18px;font-size:14px}
-.info b{color:var(--muted);font-weight:400}
-table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
-th,td{border:1px solid var(--line);padding:12px 8px}
-th{background:#eaf2fc;color:var(--blue-d);font-weight:600}
-td.total{font-size:24px;font-weight:700;color:var(--blue-d)}
-.print-row{margin-top:18px;text-align:right}
-.bless{margin-top:20px;padding:16px 20px;background:#f6faff;border-left:4px solid var(--blue-l);border-radius:0 4px 4px 0}
-.bless p{margin:0 0 12px;font-size:15px}
 .sim{margin-top:10px;font-size:11px;color:#a3adba}
 footer{background:#fff;border-top:1px solid var(--line);text-align:center;padding:18px 12px;font-size:12px;color:var(--muted)}
 footer div+div{margin-top:2px}
@@ -66,16 +52,8 @@ footer div+div{margin-top:2px}
  .row label{width:auto;text-align:left;padding:0 0 6px}
  .field{flex-wrap:wrap}
  .tip,.actions{margin-left:0}
- /* 成绩表改为卡片式 */
- table,thead,tbody,tr,td{display:block}
- thead{display:none}
- tr{border:1px solid var(--line);border-radius:6px;overflow:hidden}
- td{border:0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;text-align:right;padding:10px 14px}
- td:last-child{border-bottom:0}
- td::before{content:attr(data-label);color:var(--muted);font-weight:400}
- .print-row{text-align:center}
 }
-@media print{.hero,#queryCard,.print-row,.bless button,footer,.toast{display:none!important}body{background:#fff}#result{box-shadow:none;margin:0}}
+@media print{.hero,#queryCard,footer,.toast{display:none!important}body{background:#fff}#result{box-shadow:none;margin:0}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}*{transition:none!important}}
 </style>
 </head>
@@ -105,7 +83,7 @@ footer div+div{margin-top:2px}
     </div>
     <div class="row">
       <label for="school">报考单位</label>
-      <div class="field"><select id="school"><option value="">请选择报考单位</option></select></div>
+      <div class="field"><select id="school"></select></div>
     </div>
     <p class="tip">本系统所有数据均为招生单位提供，招生单位对查询结果负责解释。</p>
     <div class="actions"><button class="btn" id="queryBtn" type="button">查询</button></div>
@@ -118,7 +96,6 @@ footer div+div{margin-top:2px}
     <div class="res-foot">
       <button class="btn ghost" id="printBtn" type="button">打印成绩单</button>
       <button class="btn" id="shotBtn" type="button">截图保存好消息</button>
-      <div class="sim">本页面为朋友制作的模拟祝福，不是官方成绩。</div>
     </div>
   </section>
 </main>
@@ -134,22 +111,22 @@ footer div+div{margin-top:2px}
 /* ===== CONFIG：只需改这里 ===== */
 const CONFIG = {
   year: "2027",
-  friendName: “齐婧含”,
-  targetSchool: “宁波大学”,
-  scores: { politics: 70, english: 72, course1: 231 course2: null }, // course2 填 null 则显示“无”
-  courseNames: ["(101)思想政治理论", "(201)英语（一）", "(306)临床医学综合能力（西医）", ""], // 第四门留空显示“无”，
+  friendName: "齐婧含",
+  targetSchool: "宁波大学",
+  scores: { politics: 62, english: 72, course1: 218, course2: null },
+  courseNames: ["(101)思想政治理论", "(201)英语（一）", "(306)临床医学综合能力（西医）", ""],
   loadingMs: 1800
 };
-/* ============================== */
 
 const $ = id => document.getElementById(id);
 document.title = CONFIG.year + "年部分考生初试成绩查询";
 $("title").textContent = CONFIG.year + "年部分考生初试成绩查询";
 $("copy").textContent = "Copyright@2003-" + CONFIG.year + "学信网AllRightsReserved";
 
-// 报考单位：目标院校 + 干扰项
-const schools = [CONFIG.targetSchool, "示例大学甲", "示例大学乙", "示例大学丙"];
+// 报考单位：只保留目标院校，并默认选中
+const schools = [CONFIG.targetSchool];
 schools.forEach(s => { const o = document.createElement("option"); o.value = o.textContent = s; $("school").appendChild(o); });
+$("school").value = CONFIG.targetSchool;
 
 let toastTimer;
 function toast(msg){
